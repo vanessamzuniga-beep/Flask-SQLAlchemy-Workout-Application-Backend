@@ -10,16 +10,33 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean)
 
+    workout_exercises = db.relationship('WorkoutExercises', back_populates='exercise')
+    workouts = db.relationship(
+        'Workout',
+        secondary='workout_exercises',
+        viewonly=True
+    )
+
 class Workout(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date)
     duration_minutes = db.Column(db.Integer)
     notes = db.Column(db.Text)
 
+    workout_exercises = db.relationship('WorkoutExercises', back_populates = 'workout')
+    exercises = db.relationship(
+        'Exercise',
+        secondary='workout_exercises',
+        viewonly=True
+    )
+
 class WorkoutExercises(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    workout_id = db.Column(db.Integer, db.ForeignKey('workouts.id'))
-    exercise_id = db.Column(db.Integer, db.ForeignKey('exercises.id'))
+    workout_id = db.Column(db.Integer, db.ForeignKey('workout.id'))
+    exercise_id = db.Column(db.Integer, db.ForeignKey('exercise.id'))
     reps = db.Column(db.Integer)
     sets = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
+
+    workout = db.relationship('Workout', back_populates = 'workout_exercises')
+    exercise = db.relationship('Exercise', back_populates='workout_exercises')
