@@ -1,6 +1,7 @@
-from flask import Flask, make_response, jsonify
+from flask import Flask, make_response, jsonify, request
 from flask_migrate import Migrate
 from schemas import WorkoutSchema, WorkoutExercisesSchema
+from marshmallow import ValidationError
 
 
 from models import *
@@ -41,7 +42,20 @@ def get_workout_by_id(id):
 
 @app.route('/workouts', methods=['POST'])
 def create_workout():
-    return make_response(jsonify({"message": "Create workout"}), 201)
+    workout_data = request.get_json()
+    try:
+        validated_data = WorkoutSchema().load(workout_data)
+    except ValidationError as error:
+        return make_response(jsonify(error.messages), 400)
+    new_workout = Workout(**validated_data)
+
+    db.session.add(new_workout)
+    db.session.commit()
+
+    serialized_workout = WorkoutSchema().dump(new_workout)
+
+    response = make_response(jsonify(serialized_workout), 201)
+    return response 
 
 
 @app.route('/workouts/<int:id>', methods=['DELETE'])
