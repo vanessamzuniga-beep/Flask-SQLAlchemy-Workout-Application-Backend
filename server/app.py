@@ -93,14 +93,29 @@ def get_exercise_by_id(id):
 
     serialized_exercise = ExerciseSchema().dump(exercise)
     serialized_exercise["workouts"] = WorkoutSchema(many=True).dump(exercise.workouts)
-    
+
     response = make_response(jsonify(serialized_exercise), 200)
     return response
 
 
 @app.route('/exercises', methods=['POST'])
 def create_exercise():
-    return make_response(jsonify({"message": "Create exercise"}), 201)
+        exercise_data = request.get_json()
+
+        try:
+            validated_data = ExerciseSchema().load(exercise_data)
+        except ValidationError as error:
+            return make_response(jsonify(error.messages), 400)
+
+        new_exercise = Exercise(**validated_data)
+
+        db.session.add(new_exercise)
+        db.session.commit()
+
+        serialized_exercise = ExerciseSchema().dump(new_exercise)
+
+        response = make_response(jsonify(serialized_exercise), 201)
+        return response
 
 
 @app.route('/exercises/<int:id>', methods=['DELETE'])
