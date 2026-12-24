@@ -60,7 +60,17 @@ def create_workout():
 
 @app.route('/workouts/<int:id>', methods=['DELETE'])
 def delete_workout(id):
-    return make_response(jsonify({"message": "Delete workout"}), 200)
+    workout = Workout.query.filter_by(id=id).first()
+
+    if workout is None:
+        return make_response(jsonify({"error": "Workout not found"}), 404)
+
+    WorkoutExercises.query.filter_by(workout_id=id).delete()
+
+    db.session.delete(workout)
+    db.session.commit()
+
+    return make_response(jsonify({"message": "Workout deleted successfully"}), 200)
 
 
 @app.route('/exercises', methods=['GET'])
