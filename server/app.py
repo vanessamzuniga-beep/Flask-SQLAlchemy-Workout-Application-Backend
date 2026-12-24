@@ -1,6 +1,6 @@
 from flask import Flask, make_response, jsonify
 from flask_migrate import Migrate
-from schemas import WorkoutSchema
+from schemas import WorkoutSchema, WorkoutExercisesSchema
 
 
 from models import *
@@ -27,7 +27,16 @@ def get_workouts():
 
 @app.route('/workouts/<int:id>', methods=['GET'])
 def get_workout_by_id(id):
-    return make_response(jsonify({"message": "Show workout"}), 200)
+    workout = Workout.query.filter_by(id=id).first()
+
+    if workout is None:
+        return make_response(jsonify({"error": "Workout not found"}), 404)
+
+    serialized_workout = WorkoutSchema().dump(workout)
+    serialized_workout["workout_exercises"] = WorkoutExercisesSchema(many=True).dump(workout.workout_exercises)
+
+    response = make_response(jsonify(serialized_workout), 200)
+    return response
 
 
 @app.route('/workouts', methods=['POST'])

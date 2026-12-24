@@ -23,6 +23,7 @@ class WorkoutSchema(Schema):
 
 class WorkoutExercisesSchema(Schema):
     id = fields.Int(dump_only=True)
+    exercise = fields.Nested(ExerciseSchema, dump_only=True)
     workout_id = fields.Int(required=True)
     exercise_id = fields.Int(required=True)
     reps = fields.Int(required=True, validate=validate_positive)
