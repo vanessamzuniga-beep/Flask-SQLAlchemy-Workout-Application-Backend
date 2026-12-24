@@ -1,6 +1,6 @@
 from flask import Flask, make_response, jsonify, request
 from flask_migrate import Migrate
-from schemas import WorkoutSchema, WorkoutExercisesSchema
+from schemas import WorkoutSchema, WorkoutExercisesSchema, ExerciseSchema
 from marshmallow import ValidationError
 
 
@@ -75,7 +75,13 @@ def delete_workout(id):
 
 @app.route('/exercises', methods=['GET'])
 def get_exercises():
-    return make_response(jsonify({"message": "List exercises"}), 200)
+    exercises = Exercise.query.all()
+
+    schema = ExerciseSchema(many=True)
+    serialized_exercises = schema.dump(exercises)
+
+    response = make_response(jsonify(serialized_exercises), 200)
+    return response
 
 
 @app.route('/exercises/<int:id>', methods=['GET'])
