@@ -1,5 +1,6 @@
 from flask import Flask, make_response, jsonify
 from flask_migrate import Migrate
+from schemas import WorkoutSchema
 
 
 from models import *
@@ -15,7 +16,13 @@ db.init_app(app)
 # Define Routes here
 @app.route('/workouts', methods=['GET'])
 def get_workouts():
-    return make_response(jsonify({"message": "List workouts"}), 200)
+    workouts = Workout.query.all()
+
+    schema = WorkoutSchema(many=True)
+    serialized_workouts = schema.dump(workouts)
+
+    response = make_response(jsonify(serialized_workouts), 200)
+    return response
 
 
 @app.route('/workouts/<int:id>', methods=['GET'])
