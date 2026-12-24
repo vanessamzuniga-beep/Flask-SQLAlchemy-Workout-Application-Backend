@@ -135,7 +135,35 @@ def delete_exercise(id):
 
 @app.route('/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises', methods=['POST'])
 def add_exercise_to_workout(workout_id, exercise_id):
-    return make_response(jsonify({"message": "Add exercise to workout"}), 201)
+        workout = Workout.query.filter_by(id=workout_id).first()
+        exercise = Exercise.query.filter_by(id=exercise_id).first()
+
+        if workout is None:
+            return make_response(jsonify({"error": "Workout not found"}), 404)
+
+        if exercise is None:
+            return make_response(jsonify({"error": "Exercise not found"}), 404)
+
+        workout_exercise_data = request.get_json()
+
+        try:
+            validated_data = WorkoutExercisesSchema().load({
+                **workout_exercise_data,
+                "workout_id": workout_id,
+                "exercise_id": exercise_id
+            })
+        except ValidationError as error:
+            return make_response(jsonify(error.messages), 400)
+
+        new_workout_exercise = WorkoutExercises(**validated_data)
+
+        db.session.add(new_workout_exercise)
+        db.session.commit()
+
+        serialized_workout_exercise = WorkoutExercisesSchema().dump(new_workout_exercise)
+
+        response = make_response(jsonify(serialized_workout_exercise), 201)
+        return response
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
