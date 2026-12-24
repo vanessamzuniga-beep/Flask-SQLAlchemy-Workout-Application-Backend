@@ -86,7 +86,16 @@ def get_exercises():
 
 @app.route('/exercises/<int:id>', methods=['GET'])
 def get_exercise_by_id(id):
-    return make_response(jsonify({"message": "Show exercise"}), 200)
+    exercise = Exercise.query.filter_by(id=id).first()
+
+    if exercise is None:
+        return make_response(jsonify({"error": "Exercise not found"}), 404)
+
+    serialized_exercise = ExerciseSchema().dump(exercise)
+    serialized_exercise["workouts"] = WorkoutSchema(many=True).dump(exercise.workouts)
+    
+    response = make_response(jsonify(serialized_exercise), 200)
+    return response
 
 
 @app.route('/exercises', methods=['POST'])
